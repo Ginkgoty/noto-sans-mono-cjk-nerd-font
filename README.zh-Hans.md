@@ -2,7 +2,7 @@
 
 [English](README.md) · **简体中文** · [繁體中文](README.zh-Hant.md) · [한국어](README.ko.md) · [日本語](README.ja.md)
 
-这是一款适合在代码和终端里混排中文、日文、韩文和西文的等宽字体。拉丁字母和数字取自 NotoSansM Nerd Font Mono，搭配 Noto CJK 的地区字形和 Nerd Fonts 图标。在终端里，一个拉丁字母占一列，一个全角汉字占两列，代码和注释都能对齐。
+这是一款适合在代码和终端里混排中文、日文、韩文和西文的等宽字体。拉丁字母和数字取自 NotoSansM Nerd Font Mono，搭配 Noto CJK 的地区字形和 Nerd Fonts 图标。
 
 ![常规体、粗体、各地区的汉字写法和终端图标](docs/glyphs/specimen.svg)
 
@@ -10,7 +10,13 @@
 
 ![五个地区版本的《千字文》节选，SC 使用简体字](docs/glyphs/thousand-character-classic.svg)
 
-![英文字母、数字、易混淆的符号，以及输出「你好，世界」的 Python 示例](docs/glyphs/coding.svg)
+![启用编程连字的 Python 和 JavaScript 代码](docs/glyphs/coding.svg)
+
+在支持上下文替换的应用中，编程连字默认开启。
+
+`->` · `=>` · `<=` · `>=` · `!=` · `==` · `===` · `!==`
+
+![按十六进制码位排列的可打印 ASCII 字表，含常规体与粗体](docs/glyphs/ascii.svg)
 
 [按 Unicode 码位浏览新增字形](docs/glyphs/README.md)
 

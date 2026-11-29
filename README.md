@@ -4,9 +4,7 @@
 
 A monospace font for people who use Chinese, Japanese, or Korean alongside
 code. It pairs the Latin letters and numbers from NotoSansM Nerd Font Mono
-with regional Noto CJK characters and Nerd Fonts icons. In a terminal, a Latin
-letter takes one column and a full-width Han character takes two, so comments,
-prompts, and code line up.
+with regional Noto CJK characters and Nerd Fonts icons.
 
 ![Regular and Bold, regional Han forms and Nerd icons rendered from the built fonts](docs/glyphs/specimen.svg)
 
@@ -14,7 +12,13 @@ prompts, and code line up.
 
 ![千字文 in five regional Regular faces. SC uses simplified characters; TC, HK, JP and KR show the original excerpt. 天地玄黃，宇宙洪荒。日月盈昃，辰宿列張。寒來暑往，秋收冬藏。閏餘成歲，律呂調陽。](docs/glyphs/thousand-character-classic.svg)
 
-![ASCII letters, digits and punctuation, easily confused characters, and a Python example displaying Unicode code points](docs/glyphs/coding.svg)
+![Python and JavaScript with programming ligatures](docs/glyphs/coding.svg)
+
+Programming ligatures are enabled by default in apps that support contextual alternates.
+
+`->` · `=>` · `<=` · `>=` · `!=` · `==` · `===` · `!==`
+
+![Printable ASCII in Regular and Bold, arranged by hexadecimal code point](docs/glyphs/ascii.svg)
 
 [Browse all added glyphs by Unicode code point](docs/glyphs/README.md).
 

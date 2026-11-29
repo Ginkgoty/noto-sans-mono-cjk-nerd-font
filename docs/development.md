@@ -24,6 +24,9 @@ Open `dist/NotoSansMonoCJKSCNF-Regular.otf` to inspect the result. Substitute
 the second weight. Each build reopens the font files and runs the checks
 described below.
 
+The 0.2.0-rc.1 review fonts keep the regional family names. Their numeric
+OpenType revision is 0.199, between the 0.1 and 0.2 release revisions.
+
 ## Check Python changes
 
 From the project root, use the same virtual environment as the build. Install
@@ -78,18 +81,36 @@ lists its license as unspecified.
 
 [hybrid.py](../scripts/hybrid.py) brings in the Western outlines and fits the
 regional glyphs and icons to the terminal grid. Printable ASCII and terminal
-icons advance 600 font units. Full-width characters advance 1200. Han outlines
-are enlarged by 3% around the cell centre and CJK midline, while modern Hangul
-syllables keep their original outline size. Halfwidth Hangul uses the 600-unit
-cell. Full-width punctuation retains its regional shapes.
+icons advance 500 font units. Full-width characters advance 1000. Western
+lettering uses five sixths of the donor's horizontal coordinates and 90% of
+its vertical coordinates about the original baseline. Position and advance
+are independent: the same transform applies if the ink overhangs either edge.
+Han and Hangul keep their native outline size. The build centres other
+regional outlines when their native advance differs from the target grid.
+Combining marks have zero advance and terminal line tiles meet the cell edges.
 
-The final OpenType fonts use CFF outlines rebuilt without per-glyph hints.
-The build checks family and style names, cell widths, the bounds of printable
-ASCII against the donor font, and representative Han outlines. After changing
+The build checks family and style names, cell widths, Western outline bounds
+against the transformed donor, and representative regional forms. After changing
 the design, also inspect mixed text and icon alignment at the size you use in
 your editor or terminal.
 
+The approved Western operators are stored as SVG path commands in
+`artwork/operators-{Regular,Bold}.json`, in 1000-unit, Y-up font coordinates.
+The gap between the bars of `=` sets the axis for the strokes of `-`, `+`
+and the shaft of `->`. [operators.py](../scripts/operators.py) installs these
+outlines after the hybrid stage. The eight unencoded ligature glyphs each
+advance as far as their ASCII inputs. The contextual rules skip longer
+unsupported operators such as `<=>`.
+
+Both groups are enabled through the existing `calt` feature. With `calt=0`,
+`ss01=1` selects the two arrows and `ss02=1` selects the six comparisons.
+For example, use `hb-shape --features=calt=0,ss01=1 font.otf "x -> y"` to
+inspect just the arrow group. Applications can override font features.
+
 ## Generate samples and release archives
+
+Install the HarfBuzz command-line tool `hb-shape` to render the code specimen.
+The ASCII chart draws each printable character separately at its native size.
 
 Build both weights for all five regions before generating the samples or
 packaging a release.

@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md) · [한국어](README.ko.md) · **日本語**
 
-コードやターミナルで、日本語・中国語・韓国語と欧文を一緒に使うための等幅フォントです。NotoSansM Nerd Font Mono の英数字に、Noto CJK の地域ごとの字形と Nerd Fonts のアイコンを組み合わせました。ターミナルでは英字が1列、全角の漢字が2列を占めるので、日本語のコメントを含むコードでも桁が揃います。
+コードやターミナルで、日本語・中国語・韓国語と欧文を一緒に使うための等幅フォントです。NotoSansM Nerd Font Mono の英数字に、Noto CJK の地域ごとの字形と Nerd Fonts のアイコンを組み合わせました。
 
 ![標準と太字の見本、地域ごとの漢字の字形、ターミナル用アイコン](docs/glyphs/specimen.svg)
 
@@ -10,7 +10,13 @@
 
 ![5地域のフォントで組んだ『千字文』の冒頭。SC 版は簡体字で表記](docs/glyphs/thousand-character-classic.svg)
 
-![英数字、見分けにくい記号、中国語の挨拶を表示する Python のコード例](docs/glyphs/coding.svg)
+![プログラミング合字を使った Python と JavaScript の例](docs/glyphs/coding.svg)
+
+文脈依存の字形置換に対応するアプリでは、次の8種類のプログラミング合字が既定で有効です。
+
+`->` · `=>` · `<=` · `>=` · `!=` · `==` · `===` · `!==`
+
+![印字可能な ASCII の一覧（16進順、Regular と Bold）](docs/glyphs/ascii.svg)
 
 [追加されたグリフを Unicode コードポイント順に見る](docs/glyphs/README.md)
 

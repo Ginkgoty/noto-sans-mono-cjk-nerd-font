@@ -10,6 +10,11 @@ Logos set in the upstream inventory is not part of this release.
 
 Western outlines derive from Noto Sans Mono, Copyright 2022 The Noto Project
 Authors (https://github.com/notofonts/latin-greek-cyrillic), via the matching
-Nerd Fonts 3.5.1 Regular and Bold builds. This release centers regional forms
-in a 600/1200 grid, enlarges Han outlines by 3%, and rebuilds outlines in CFF.
+Nerd Fonts 3.5.1 Regular and Bold builds. The grid uses 500/1000 font units.
+Western lettering retains five sixths of
+its upstream horizontal dimensions and 90% of its height. Han outlines retain
+their original size. Overshooting Western glyphs keep their overhangs.
 See Noto-Sans-Mono-OFL.txt.
+
+Programming operator artwork adapts Noto CJK mathematical symbols and Noto
+Sans Mono punctuation to the code grid and is distributed under OFL 1.1.

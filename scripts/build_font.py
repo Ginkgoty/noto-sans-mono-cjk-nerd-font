@@ -16,6 +16,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
 from hybrid import build as build_hybrid
+from operators import apply as apply_operators
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".cache"
@@ -179,16 +180,16 @@ def rename(font, region, style):
     for ident, value in {
         1: family,
         2: style,
-        3: f"0.100;community;{ps}",
+        3: f"0.199;community;{ps}",
         4: full,
-        5: "Version 0.100",
+        5: "Version 0.199; 0.2.0-rc.1",
         6: ps,
         16: family,
         17: style,
     }.items():
         names.setName(value, ident, 3, 1, 0x409)
-    font["head"].fontRevision = 0.1
-    top.CIDFontVersion = 0.1
+    font["head"].fontRevision = 0.199
+    top.CIDFontVersion = 0.199
 
 
 def verify(path, base, added):
@@ -255,7 +256,12 @@ def main():
             CACHE / f"NotoSansMNerdFontMono-{args.style}.ttf",
             work / "final.otf",
         )
-        (work / "final.otf").replace(dest)
+        with TTFont(
+            work / "final.otf", recalcBBoxes=False, recalcTimestamp=False
+        ) as hybrid:
+            apply_operators(hybrid)
+            hybrid.save(work / "release.otf")
+        (work / "release.otf").replace(dest)
 
 
 if __name__ == "__main__":

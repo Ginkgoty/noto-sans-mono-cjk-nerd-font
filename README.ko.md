@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md) · **한국어** · [日本語](README.ja.md)
 
-코드와 터미널에서 한글, 한자, 가나를 영문과 함께 쓰기 좋은 고정폭 글꼴입니다. NotoSansM Nerd Font Mono의 영문자와 숫자에 Noto CJK의 지역별 글자 모양과 Nerd Fonts 아이콘을 더했습니다. 터미널에서 영문자는 한 칸, 한글 음절과 전각 한자는 두 칸을 차지해 코드와 주석의 열이 가지런히 맞습니다.
+코드와 터미널에서 한글, 한자, 가나를 영문과 함께 쓰기 좋은 고정폭 글꼴입니다. NotoSansM Nerd Font Mono의 영문자와 숫자에 Noto CJK의 지역별 글자 모양과 Nerd Fonts 아이콘을 더했습니다.
 
 ![보통 굵기와 굵은 글씨, 지역별 한자 모양, 터미널 아이콘](docs/glyphs/specimen.svg)
 
@@ -10,7 +10,13 @@
 
 ![다섯 지역 글꼴로 쓴 천자문 첫 구절. SC판은 간체자를 사용합니다.](docs/glyphs/thousand-character-classic.svg)
 
-![영문자와 숫자, 헷갈리기 쉬운 기호, 중국어 인사말을 출력하는 Python 예제](docs/glyphs/coding.svg)
+![프로그래밍 합자를 적용한 Python 및 JavaScript 예제](docs/glyphs/coding.svg)
+
+문맥 대체를 지원하는 앱에서는 다음 여덟 가지 프로그래밍 합자가 기본으로 켜집니다.
+
+`->` · `=>` · `<=` · `>=` · `!=` · `==` · `===` · `!==`
+
+![16진수 순서로 정리한 출력 가능 ASCII 문자표, Regular 및 Bold](docs/glyphs/ascii.svg)
 
 [유니코드 코드 포인트순으로 추가된 글리프 보기](docs/glyphs/README.md)
 

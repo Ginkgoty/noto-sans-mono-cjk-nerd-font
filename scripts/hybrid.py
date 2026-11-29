@@ -10,9 +10,9 @@ from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
-CELL = 600
-HAN_SCALE = 1.03
-CJK_MIDLINE = 380
+CELL = 500
+WESTERN_X = CELL / 600
+WESTERN_Y = 0.90
 
 
 def western(cp):
@@ -21,14 +21,8 @@ def western(cp):
     return (
         0x20 <= cp <= 0x7E
         or 0xA0 <= cp <= 0xFF
+        or (0x2000 <= cp <= 0x206F and ud.category(chr(cp)).startswith("P"))
         or name.startswith(("LATIN ", "GREEK ", "CYRILLIC "))
-    )
-
-
-def is_han(cp):
-    """Identify Han ideographs, including the ideographic zero."""
-    return cp == 0x3007 or ud.name(chr(cp), "").startswith(
-        ("CJK UNIFIED IDEOGRAPH-", "CJK COMPATIBILITY IDEOGRAPH-")
     )
 
 
@@ -56,13 +50,6 @@ def _write_hybrid(font, original, latin, destination):
     west = latin.getGlyphSet()
     cmap = original.getBestCmap()
     reference = latin.getBestCmap()
-    han_shapes = {name for cp, name in cmap.items() if is_han(cp)}
-    for table in original["cmap"].tables:
-        if table.format == 14:
-            for variants in table.uvsDict.values():
-                han_shapes.update(
-                    name for cp, name in variants if name and is_han(cp)
-                )
     top = font["CFF "].cff.topDictIndex[0]
     strings = top.CharStrings
     order = list(font.getGlyphOrder())
@@ -110,20 +97,24 @@ def _write_hybrid(font, original, latin, destination):
         if kind == "box":
             # Fit all connected tiles to the same cell and line metrics.
             width = CELL
+            sx = CELL / old
             sy = (1160 + 288) / (973 + 240)
             dy = -288 + 240 * sy
         elif kind == "accent":
             # Draw a zero-width accent over the preceding Latin cell.
+            sx, sy = WESTERN_X, WESTERN_Y
             ink = BoundsPen(glyphs)
             glyph.draw(ink)
             width = 0
             if ink.bounds:
-                dx = -CELL / 2 - (ink.bounds[0] + ink.bounds[2]) / 2
+                dx = -CELL / 2 - sx * (ink.bounds[0] + ink.bounds[2]) / 2
         elif kind == "half-hangul":
             width = CELL
             sx = CELL / old
         elif kind == "latin":
+            assert old == 600
             width = CELL
+            sx, sy = WESTERN_X, WESTERN_Y
         elif not old or (
             cps
             and all(ud.category(chr(cp)) in ("Mn", "Me", "Cf") for cp in cps)
@@ -141,10 +132,16 @@ def _write_hybrid(font, original, latin, destination):
                 ud.east_asian_width(chr(cp)) in ("F", "W") for cp in cps
             )
             width = 2 * CELL if wide or old > 700 else CELL
-            if srcname in han_shapes:
-                sx = sy = HAN_SCALE
-                dy = (1 - sy) * CJK_MIDLINE
             dx = (width - old * sx) / 2
+        if (
+            kind == "base"
+            and name == srcname
+            and width == old
+            and sx == sy == 1
+            and dx == dy == 0
+        ):
+            return
+
         shape = T2CharStringPen(width - private.nominalWidthX, glyphs)
         recording = DecomposingRecordingPen(glyphs)
         glyph.draw(recording)
@@ -227,24 +224,31 @@ def _verify_hybrid(result, original, latin):
         return pen.bounds
 
     final_glyphs = result.getGlyphSet()
-    for cp in range(33, 127):
+    for cp, donor_name in reference.items():
+        if not western(cp) or ud.category(chr(cp)) == "Cf":
+            continue
+        assert metrics[updated[cp]][0] == CELL, hex(cp)
         ink = bounds(final_glyphs, updated[cp])
-        donor_ink = bounds(west, reference[cp])
+        prior = bounds(west, donor_name)
+        if prior is None:
+            assert ink is None, hex(cp)
+            continue
+        expected = (
+            WESTERN_X * prior[0],
+            WESTERN_Y * prior[1],
+            WESTERN_X * prior[2],
+            WESTERN_Y * prior[3],
+        )
         assert (
-            max(abs(a - b) for a, b in zip(ink, donor_ink, strict=True)) <= 1
+            max(abs(a - b) for a, b in zip(ink, expected, strict=True)) <= 1.1
         ), hex(cp)
-    for char in "茶道骨直한글":
+
+    for char in "茶道骨直한글あア，。":
         cp = ord(char)
         ink = bounds(final_glyphs, updated[cp])
         prior = bounds(source, cmap[cp])
-        scale = HAN_SCALE if is_han(cp) else 1
-        half_advance = source[cmap[cp]].width / 2
-        expected = (
-            CELL + (prior[0] - half_advance) * scale,
-            CJK_MIDLINE + (prior[1] - CJK_MIDLINE) * scale,
-            CELL + (prior[2] - half_advance) * scale,
-            CJK_MIDLINE + (prior[3] - CJK_MIDLINE) * scale,
-        )
+        shift = (metrics[updated[cp]][0] - source[cmap[cp]].width) / 2
+        expected = (prior[0] + shift, prior[1], prior[2] + shift, prior[3])
         assert (
             max(abs(a - b) for a, b in zip(ink, expected, strict=True)) <= 1.1
         ), char

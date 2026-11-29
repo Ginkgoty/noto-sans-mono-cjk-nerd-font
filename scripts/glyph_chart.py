@@ -1,6 +1,7 @@
 """Render vector glyph charts from the built fonts."""
 
-import string
+import json
+import subprocess
 from math import ceil
 from pathlib import Path
 
@@ -40,9 +41,8 @@ class Face:
 
     def __init__(self, region, style="Regular"):
         """Load a region and weight from the build directory."""
-        self.font = TTFont(
-            ROOT / f"dist/NotoSansMonoCJK{region}NF-{style}.otf"
-        )
+        self.path = ROOT / f"dist/NotoSansMonoCJK{region}NF-{style}.otf"
+        self.font = TTFont(self.path)
         self.cmap = self.font.getBestCmap()
         self.glyphs = self.font.getGlyphSet()
 
@@ -72,6 +72,35 @@ class Face:
                 )
             x += self.glyphs[self.cmap[cp]].width * size / units + tracking
         return "".join(paths)
+
+    def shaped_line(self, text, x, y, size):
+        """Draw the glyphs selected by default HarfBuzz shaping."""
+        data = subprocess.check_output(
+            [
+                "hb-shape",
+                "-O",
+                "json",
+                "--no-glyph-names",
+                "--",
+                str(self.path),
+                text,
+            ]
+        )
+        scale = size / self.font["head"].unitsPerEm
+        marks = []
+        for item in json.loads(data):
+            pen = SVGPathPen(self.glyphs)
+            self.glyphs[self.font.getGlyphName(item["g"])].draw(pen)
+            gx, gy = x + item["dx"] * scale, y - item["dy"] * scale
+            if pen.getCommands():
+                marks.append(
+                    f'<path transform="translate({gx:g} {gy:g}) '
+                    f'scale({scale:g} {-scale:g})" fill="{INK}" '
+                    f'd="{pen.getCommands()}"/>'
+                )
+            x += item["ax"] * scale
+            y -= item["ay"] * scale
+        return "".join(marks)
 
     def icon(self, cp, x, y, box):
         """Fit a glyph in a square centred at (x, y)."""
@@ -180,24 +209,61 @@ def quick_brown_fox_specimen(sc):
     (OUT / "quick-brown-fox.svg").write_text(svg(760, 466, marks))
 
 
-def coding_specimen(sc):
-    """Show ASCII and a Python example with Chinese text."""
+def ascii_specimen(sc):
+    """Draw both weights of printable ASCII in a hexadecimal grid."""
     bold = Face("SC", "Bold")
     marks = [
-        bold.line("Basic Latin", 28, 38, 24),
-        sc.line(string.ascii_uppercase, 28, 91, 36, tracking=2),
-        sc.line(string.ascii_lowercase, 28, 139, 36, tracking=2),
-        sc.line(string.digits, 28, 193, 32, tracking=2),
-        sc.line("0Oo   1Il   5S   2Z", 275, 193, 32, ACCENT, tracking=2),
-        sc.line(string.punctuation, 28, 242, 31, tracking=2),
-        '<rect x="16" y="273" width="728" height="165" '
-        'rx="8" fill="#f5f7fa"/>',
-        bold.line("Python", 32, 304, 18, ACCENT),
-        sc.line("def codepoints(text: str) -> list[str]:", 32, 347, 24),
-        sc.line('    return [f"U+{ord(ch):04X}" for ch in text]', 32, 380, 24),
-        sc.line('print(codepoints("你好，世界"))', 32, 417, 24),
+        "<title>Printable ASCII, U+0020 through U+007E</title>",
+        sc.line("Printable ASCII", 22, 37, 30),
+        label(22, 65, "Regular above, Bold below   ·   SP = space", 15),
     ]
-    (OUT / "coding.svg").write_text(svg(760, 454, marks))
+    left, top, cell, row = 59, 109, 43, 71
+    for col in range(16):
+        marks.append(
+            label(left + col * cell + 15, top - 9, f"{col:X}", 13, ACCENT)
+        )
+    for band in range(6):
+        y = top + band * row
+        marks.append(label(18, y + 40, f"{band + 2:X}x", 15, ACCENT))
+        for col in range(16):
+            cp = 0x20 + 16 * band + col
+            if cp > 0x7E:
+                break
+            x = left + col * cell
+            marks.append(
+                f'<g><title>U+{cp:04X}</title><rect x="{x}" y="{y}" '
+                f'width="{cell}" height="{row}" fill="white" '
+                'stroke="#dadce0"/>'
+            )
+            if cp == 0x20:
+                marks.append(label(x + 10, y + 41, "SP", 15, ACCENT))
+            else:
+                for face, offset in [(sc, 28), (bold, 60)]:
+                    marks.append(face.line(chr(cp), x + 14, y + offset, 26))
+            marks.append("</g>")
+    (OUT / "ascii.svg").write_text(svg(760, 552, marks))
+
+
+def coding_specimen(sc):
+    """Show default-shaped programming operators in real code."""
+    bold = Face("SC", "Bold")
+    marks = [bold.line("Python", 28, 39, 24, ACCENT)]
+    for i, line in enumerate(
+        [
+            "def greet(count: int) -> str:",
+            '    return "你好，世界" if count >= 1 else ""',
+        ]
+    ):
+        marks.append(sc.shaped_line(line, 28, 82 + 38 * i, 24))
+    marks.append(bold.line("JavaScript", 28, 185, 24, ACCENT))
+    for i, line in enumerate(
+        [
+            "const changed = (a, b) => a !== b;",
+            "const same = (a, b) => a === b;",
+        ]
+    ):
+        marks.append(sc.shaped_line(line, 28, 226 + 38 * i, 24))
+    (OUT / "coding.svg").write_text(svg(760, 291, marks))
 
 
 def main():
@@ -207,6 +273,7 @@ def main():
     specimen(sc)
     thousand_character_specimen(sc)
     quick_brown_fox_specimen(sc)
+    ascii_specimen(sc)
     coding_specimen(sc)
     with TTFont(ROOT / ".cache/NotoSansMonoCJKsc-Regular.otf") as original:
         additions = sorted(sc.cmap.keys() - original.getBestCmap().keys())
