@@ -180,16 +180,16 @@ def rename(font, region, style):
     for ident, value in {
         1: family,
         2: style,
-        3: f"0.199;community;{ps}",
+        3: f"0.200;community;{ps}",
         4: full,
-        5: "Version 0.199; 0.2.0-rc.1",
+        5: "Version 0.200; 0.2.0",
         6: ps,
         16: family,
         17: style,
     }.items():
         names.setName(value, ident, 3, 1, 0x409)
-    font["head"].fontRevision = 0.199
-    top.CIDFontVersion = 0.199
+    font["head"].fontRevision = 0.200
+    top.CIDFontVersion = 0.200
 
 
 def verify(path, base, added):

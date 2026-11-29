@@ -24,8 +24,7 @@ Open `dist/NotoSansMonoCJKSCNF-Regular.otf` to inspect the result. Substitute
 the second weight. Each build reopens the font files and runs the checks
 described below.
 
-The 0.2.0-rc.1 review fonts keep the regional family names. Their numeric
-OpenType revision is 0.199, between the 0.1 and 0.2 release revisions.
+Release 0.2.0 uses OpenType revision 0.200 across all five regional families.
 
 ## Check Python changes
 
